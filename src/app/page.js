@@ -377,25 +377,25 @@ export default function StudentAppPage() {
                       </div>
 
                       <div className="form-group">
-                        <label>IELTS Exam Taken?</label>
+                        <label>IELTS Coaching Needed?</label>
                         <div className="radio-group">
                           <label className="radio-option">
                             <input 
                               type="radio" 
                               name="ielts" 
-                              value="yes" 
-                              checked={formData.ielts === 'yes'}
-                              onChange={() => handleRadioChange('ielts', 'yes')}
-                            /> Yes
+                              value="interested" 
+                              checked={formData.ielts === 'interested'}
+                              onChange={() => handleRadioChange('ielts', 'interested')}
+                            /> Interested
                           </label>
                           <label className="radio-option">
                             <input 
                               type="radio" 
                               name="ielts" 
-                              value="no" 
-                              checked={formData.ielts === 'no'}
-                              onChange={() => handleRadioChange('ielts', 'no')}
-                            /> No
+                              value="not_interested" 
+                              checked={formData.ielts === 'not_interested'}
+                              onChange={() => handleRadioChange('ielts', 'not_interested')}
+                            /> Not Interested
                           </label>
                         </div>
                       </div>

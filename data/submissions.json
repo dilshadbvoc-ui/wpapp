@@ -1,0 +1,33 @@
+[
+  {
+    "id": "APP-1783759756180",
+    "submittedAt": "2026-07-11T08:49:16.180Z",
+    "status": "Approved",
+    "personalInfo": {
+      "name": "John Smith",
+      "dob": "1999-05-15",
+      "email": "john.smith@example.com",
+      "phone": "1234567890",
+      "address": "100 Main St, New York, NY",
+      "gender": "Male"
+    },
+    "educationalInfo": {
+      "highestQualification": "Bachelor of Engineering",
+      "college": "MIT",
+      "passingYear": "2021"
+    },
+    "courseInfo": {
+      "programName": "Computer Science",
+      "ielts": "yes",
+      "registrationDate": "2026-08-01",
+      "internship": "interested",
+      "placement": "interested"
+    },
+    "documents": {
+      "proofDoc": null,
+      "qualificationDoc": null,
+      "proofOriginalName": null,
+      "qualificationOriginalName": null
+    }
+  }
+]

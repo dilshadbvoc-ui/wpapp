@@ -1,0 +1,16 @@
+{
+  "name": "world-passport-student-app",
+  "version": "1.0.0",
+  "description": "Student Application Form and Admin Dashboard for World Passport",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "mongoose": "^8.5.1",
+    "next": "^14.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

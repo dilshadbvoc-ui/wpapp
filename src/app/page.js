@@ -449,7 +449,6 @@ export default function StudentAppPage() {
                           </label>
                         </div>
                       </div>
-                      </div>
 
                       {/* Payment Info */}
                       <div className="form-group">

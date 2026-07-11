@@ -30,7 +30,9 @@ export default function StudentAppPage() {
     registrationDate: '',
     ielts: 'no',
     internship: 'interested',
-    placement: 'interested'
+    placement: 'interested',
+    paymentMode: '',
+    paymentDate: ''
   });
 
   // Files State
@@ -446,6 +448,34 @@ export default function StudentAppPage() {
                             /> Not Interested
                           </label>
                         </div>
+                      </div>
+                      </div>
+
+                      {/* Payment Info */}
+                      <div className="form-group">
+                        <label>Payment Mode</label>
+                        <select
+                          name="paymentMode"
+                          value={formData.paymentMode}
+                          onChange={handleInputChange}
+                        >
+                          <option value="">-- Select Mode --</option>
+                          <option value="cash">Cash</option>
+                          <option value="upi">UPI</option>
+                          <option value="bank_transfer">Bank Transfer</option>
+                          <option value="cheque">Cheque</option>
+                          <option value="card">Card</option>
+                        </select>
+                      </div>
+
+                      <div className="form-group">
+                        <label>Payment Date</label>
+                        <input
+                          type="date"
+                          name="paymentDate"
+                          value={formData.paymentDate}
+                          onChange={handleInputChange}
+                        />
                       </div>
                     </div>
                   </div>

@@ -111,6 +111,15 @@ export default function StudentAppPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Guard: only submit on the final step.
+    // Pressing Enter in any input fires the form's submit event —
+    // if we're not on step 4 yet, treat it as "Next" instead.
+    if (currentStep !== 4) {
+      handleNext();
+      return;
+    }
+
     if (!validateStep(4)) return;
 
     setIsSubmitting(true);

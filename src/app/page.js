@@ -109,17 +109,10 @@ export default function StudentAppPage() {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    // Guard: only submit on the final step.
-    // Pressing Enter in any input fires the form's submit event —
-    // if we're not on step 4 yet, treat it as "Next" instead.
-    if (currentStep !== 4) {
-      handleNext();
-      return;
-    }
-
+  // Called ONLY when the Submit button is explicitly clicked on step 4.
+  // The <form> has no onSubmit handler so the browser can never trigger
+  // this via Enter key or any other implicit mechanism.
+  const handleSubmit = async () => {
     if (!validateStep(4)) return;
 
     setIsSubmitting(true);
@@ -220,7 +213,11 @@ export default function StudentAppPage() {
 
             {/* Form Card */}
             <div className="card">
-              <form onSubmit={handleSubmit} noValidate ref={formRef}>
+              <form
+                ref={formRef}
+                onSubmit={(e) => e.preventDefault()}
+                onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+              >
                 
                 {/* STEP 1: Personal Details */}
                 {currentStep === 1 && (
@@ -548,8 +545,9 @@ export default function StudentAppPage() {
                     </button>
                   ) : (
                     <button 
-                      type="submit" 
+                      type="button" 
                       className="btn btn-primary"
+                      onClick={handleSubmit}
                       disabled={isSubmitting}
                     >
                       {isSubmitting ? 'Submitting...' : 'Submit Application 🚀'}

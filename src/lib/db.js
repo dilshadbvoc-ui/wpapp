@@ -66,11 +66,13 @@ const submissionSchema = new mongoose.Schema({
     ielts: String,
     registrationDate: String,
     internship: String,
-    placement: String
+    placement: String,
+    paymentMode: String,
+    paymentDate: String
   },
   documents: {
-    proofDoc: String,
-    qualificationDoc: String,
+    proofDoc: String,         // base64 data URI
+    qualificationDoc: String, // base64 data URI
     proofOriginalName: String,
     qualificationOriginalName: String
   }

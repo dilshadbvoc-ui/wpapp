@@ -1,85 +1,93 @@
 import { NextResponse } from 'next/server';
 import { dbConnect, Submission } from '@/lib/db';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
 
 export async function POST(req) {
   try {
     await dbConnect();
     const formData = await req.formData();
 
-    const name = formData.get('name');
+    // ── Personal Info ────────────────────────────────
+    const name  = formData.get('name');
     const phone = formData.get('phone');
-    const dob = formData.get('dob');
-    const email = formData.get('email');
-    const address = formData.get('address');
-    const gender = formData.get('gender');
+    const dob     = formData.get('dob')     || '';
+    const email   = formData.get('email')   || '';
+    const address = formData.get('address') || '';
+    const gender  = formData.get('gender')  || '';
 
-    const highestQualification = formData.get('highestQualification');
-    const college = formData.get('college');
-    const passingYear = formData.get('passingYear');
+    // ── Educational Info ─────────────────────────────
+    const highestQualification = formData.get('highestQualification') || '';
+    const college     = formData.get('college')     || '';
+    const passingYear = formData.get('passingYear') || '';
 
-    const programName = formData.get('programName');
-    const ielts = formData.get('ielts') || 'no';
-    const registrationDate = formData.get('registrationDate');
-    const internship = formData.get('internship') || 'not';
-    const placement = formData.get('placement') || 'not';
+    // ── Course Info ──────────────────────────────────
+    const programName      = formData.get('programName')      || '';
+    const ielts            = formData.get('ielts')            || 'not_interested';
+    const registrationDate = formData.get('registrationDate') || '';
+    const internship       = formData.get('internship')       || 'not';
+    const placement        = formData.get('placement')        || 'not';
+    const paymentMode      = formData.get('paymentMode')      || '';
+    const paymentDate      = formData.get('paymentDate')      || '';
 
+    // ── Validation ───────────────────────────────────
     if (!name || !phone) {
-      return NextResponse.json({ success: false, message: 'Name and Phone number are required.' }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: 'Name and Phone number are required.' },
+        { status: 400 }
+      );
     }
 
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
-    await mkdir(uploadsDir, { recursive: true });
-
-    let proofDocUrl = null;
-    let proofOriginalName = null;
-    const proofFile = formData.get('proofDoc');
-    if (proofFile && typeof proofFile !== 'string' && proofFile.size > 0) {
-      const bytes = await proofFile.arrayBuffer();
-      const buffer = Buffer.from(bytes);
-      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-      const ext = path.extname(proofFile.name) || '.pdf';
-      const filename = `proofDoc-${uniqueSuffix}${ext}`;
-      await writeFile(path.join(uploadsDir, filename), buffer);
-      proofDocUrl = `/uploads/${filename}`;
-      proofOriginalName = proofFile.name;
+    // ── File Handling (Base64 — works on serverless) ──
+    // No filesystem writes; store as data URIs in MongoDB.
+    async function fileToBase64(file) {
+      if (!file || typeof file === 'string' || file.size === 0) return null;
+      const bytes  = await file.arrayBuffer();
+      const base64 = Buffer.from(bytes).toString('base64');
+      const mime   = file.type || 'application/octet-stream';
+      return { dataUri: `data:${mime};base64,${base64}`, name: file.name };
     }
 
-    let qualDocUrl = null;
-    let qualOriginalName = null;
-    const qualFile = formData.get('qualificationDoc');
-    if (qualFile && typeof qualFile !== 'string' && qualFile.size > 0) {
-      const bytes = await qualFile.arrayBuffer();
-      const buffer = Buffer.from(bytes);
-      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-      const ext = path.extname(qualFile.name) || '.pdf';
-      const filename = `qualificationDoc-${uniqueSuffix}${ext}`;
-      await writeFile(path.join(uploadsDir, filename), buffer);
-      qualDocUrl = `/uploads/${filename}`;
-      qualOriginalName = qualFile.name;
-    }
+    const [proofResult, qualResult] = await Promise.all([
+      fileToBase64(formData.get('proofDoc')),
+      fileToBase64(formData.get('qualificationDoc')),
+    ]);
 
+    // ── Save to MongoDB ───────────────────────────────
     const newSubmission = new Submission({
-      id: 'APP-' + Date.now(),
+      id:          'APP-' + Date.now(),
       submittedAt: new Date().toISOString(),
-      status: 'Pending',
+      status:      'Pending',
       personalInfo: { name, dob, email, phone, address, gender },
       educationalInfo: { highestQualification, college, passingYear },
-      courseInfo: { programName, ielts, registrationDate, internship, placement },
+      courseInfo: {
+        programName,
+        ielts,
+        registrationDate,
+        internship,
+        placement,
+        paymentMode,
+        paymentDate,
+      },
       documents: {
-        proofDoc: proofDocUrl,
-        qualificationDoc: qualDocUrl,
-        proofOriginalName: proofOriginalName,
-        qualificationOriginalName: qualOriginalName
-      }
+        proofDoc:                proofResult?.dataUri       ?? null,
+        qualificationDoc:        qualResult?.dataUri        ?? null,
+        proofOriginalName:       proofResult?.name          ?? null,
+        qualificationOriginalName: qualResult?.name         ?? null,
+      },
     });
 
     await newSubmission.save();
 
-    return NextResponse.json({ success: true, message: 'Application submitted successfully!', submissionId: newSubmission.id });
+    return NextResponse.json({
+      success: true,
+      message: 'Application submitted successfully!',
+      submissionId: newSubmission.id,
+    });
+
   } catch (error) {
-    console.error('Error submitting application via Next.js API route:', error);
-    return NextResponse.json({ success: false, message: 'Internal server error.' }, { status: 500 });
+    console.error('Error submitting application:', error);
+    return NextResponse.json(
+      { success: false, message: 'Internal server error.', detail: error.message },
+      { status: 500 }
+    );
   }
 }
